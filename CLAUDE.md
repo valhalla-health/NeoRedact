@@ -35,6 +35,30 @@ file points to it.
 - Offline queue moved to IndexedDB (written 2026-08-15, shipped 2026-09-12)
 - Photo retention and the LocalOnly archive (2026-08-15)
 
+## Always-on rules from the history (still in force)
+
+Condensed from `CLAUDE-HISTORY.md`, mostly in its own words; the section in brackets holds the full text
+and the reasoning. They apply to every change, so they stay here too.
+
+- **Nothing patient-derived belongs in this repo**, in any of these folders. (Repo layout)
+- **HN/DOB never reach the cloud**: `sync.js` strips any field labeled HN/DOB/name/AN
+  (`IDENTIFYING_FIELD_KEYS`) before building the sync payload; `Code.gs`'s
+  `stripIdentifyingFields_` independently re-filters server-side. (Codename identity model)
+- `tools/neoredact-ocr-routine/` is git-ignored as a whole folder, and that is deliberate. Never flip
+  either flag in code, never set them in `config.example.json`, and never commit a real `config.json`.
+  (Repo layout; Phase 2 OCR is local-only)
+- **Reference photos not committed**: the real chart photos used to measure these coordinates live in
+  LocalOnly; only the derived numeric fractions are in `templates.js`. Pad generously; err toward
+  over-covering, never under-covering. (Template auto-redact)
+- The original plan was to delete synced photos from Drive after 30 days. **That plan is dead** and must
+  not be reinstated as written. **Photos stay at full camera resolution**; don't reopen this as an
+  optimization. **Never delete the manifest**. (Photo retention and the LocalOnly archive)
+- **Before bumping `CACHE_VERSION`, check what is actually deployed**
+  (`curl -s <pages-url>/sw.js | grep CACHE_VERSION`) rather than trusting the last commit.
+  (Offline queue moved to IndexedDB)
+- The offline retry queue has lived in IndexedDB since 2026-09-12; where the Sync section below still
+  says `localStorage`, read "Offline queue moved to IndexedDB" in `CLAUDE-HISTORY.md`.
+
 ## Stack
 
 Vanilla JS, no bundler, single `index.html` entry, `<script src>` load order (NOT the
